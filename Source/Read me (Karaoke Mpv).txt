@@ -1,5 +1,5 @@
 Karaoke Mpv z Eris Kallisti Dyskordia
-wersja 2026.11.09.
+wersja 2026.12.14.
 
 MIT License
 

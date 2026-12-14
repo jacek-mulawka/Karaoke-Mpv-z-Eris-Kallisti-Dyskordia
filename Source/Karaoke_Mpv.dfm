@@ -447,7 +447,7 @@
         end
         object Jedno_Uruchomienie_Programu_CheckBox: TCheckBox
           Left = 5
-          Top = 430
+          Top = 455
           Width = 90
           Height = 17
           Hint = 'Jedno uruchomienie programu.'
@@ -456,16 +456,16 @@
           ParentShowHint = False
           ShowHint = True
           State = cbChecked
-          TabOrder = 7
+          TabOrder = 8
           OnMouseMove = Karaoke_MouseMove
         end
         object Ustawienia_GroupBox: TGroupBox
           Left = 3
-          Top = 455
+          Top = 480
           Width = 90
           Height = 105
           Caption = 'Ustawienia'
-          TabOrder = 8
+          TabOrder = 9
           OnMouseMove = Karaoke_MouseMove
           object Ustawienia__Wczytaj_Button: TButton
             Left = 5
@@ -504,6 +504,17 @@
             OnMouseMove = Karaoke_MouseMove
           end
         end
+        object Pasek_Postępu__Autoukrywanie_CheckBox: TCheckBox
+          Left = 5
+          Top = 430
+          Width = 90
+          Height = 17
+          Hint = 'Autoukrywanie paska post'#281'pu.'
+          Caption = 'Ukrywanie p.p.'
+          ParentShowHint = False
+          ShowHint = True
+          TabOrder = 7
+        end
       end
     end
     object O_Programie_TabSheet: TTabSheet
@@ -525,7 +536,7 @@
         Margins.Bottom = 5
         Align = alTop
         Caption = 
-          'Karaoke mpv z Eris Kallisti Dyskordia'#13#10'wersja 2026.11.09.'#13#10#13#10'MIT' +
+          'Karaoke mpv z Eris Kallisti Dyskordia'#13#10'wersja 2026.12.14.'#13#10#13#10'MIT' +
           ' License'#13#10#13#10'Copyright (c) 2026 Jacek Mulawka'#13#10#13#10
         WordWrap = True
         OnMouseMove = Karaoke_MouseMove
@@ -5242,6 +5253,7 @@
     Height = 41
     TabOrder = 2
     OnClick = Karaoke_Key_Down_Set_Focus
+    OnDblClick = Ekran_PanelDblClick
     OnMouseDown = Ekran_PanelMouseDown
     OnMouseMove = Karaoke_MouseMove
     OnMouseUp = Ekran_PanelMouseUp

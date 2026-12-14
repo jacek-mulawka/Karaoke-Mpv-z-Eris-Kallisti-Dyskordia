@@ -115,6 +115,7 @@ type
     G³oœnoœæ_Label: TLabel;
     Pomoc_TabSheet: TTabSheet;
     Pomoc_Memo: TMemo;
+    Pasek_Postêpu__Autoukrywanie_CheckBox: TCheckBox;
     procedure FormShow( Sender: TObject );
     procedure FormClose( Sender: TObject; var Action: TCloseAction );
     procedure Karaoke_KeyDown( Sender: TObject; var Key: Word; Shift: TShiftState );
@@ -128,6 +129,7 @@ type
     procedure Czas_ProgressBarMouseDown( Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer );
     procedure Czas_ProgressBarMouseMove( Sender: TObject; Shift: TShiftState; X, Y: Integer );
     procedure Czas_TimerTimer( Sender: TObject );
+    procedure Ekran_PanelDblClick( Sender: TObject );
     procedure Ekran_PanelMouseDown( Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer );
     procedure Ekran_PanelMouseUp( Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer );
     procedure Ekran_PanelResize( Sender: TObject );
@@ -1376,6 +1378,10 @@ begin
       Self.BorderStyle := bsSizeable;
       Self.WindowState := wsNormal;
 
+
+      if not Czas_ProgressBar.Visible then
+        Czas_ProgressBar.Visible := true;
+
     end;
   //---//if    ( Self.BorderStyle <> bsNone ) (...)
 
@@ -1650,7 +1656,8 @@ begin
   t³umaczenie_komunikaty_r.nie_uda³o_siê_wczytaæ__MPV_dll__ := 'Nie uda³o siê wczytaæ ''MPV dll''.';
   t³umaczenie_komunikaty_r.podgl¹d_napisów := 'Podgl¹d napisów';
   t³umaczenie_komunikaty_r.pomoc :=
-    'Enter, F - pe³ny ekran' + #13 + #10 +
+    'B - autoukrywanie paska postêpu' + #13 + #10 +
+    'Enter, F, 2x LPM - pe³ny ekran' + #13 + #10 +
     'Esc - normalny ekran' + #13 + #10 +
     'F11 - opcje zwiñ / rozwiñ' + #13 + #10 +
     'F12 - opcje wyœwietl / ukryj' + #13 + #10 +
@@ -1719,6 +1726,8 @@ begin
   Odtwarzaj_Button.Caption := '>';
   Odtwarzaj_Button.Hint := 'Odtwarzaj.' + #13 + #10 + #13 + #10 + '[O]' + #13 + #10 + '[Spacja - prze³¹cz]';
   Opcje_TabSheet.Caption := 'Opcje';
+  Pasek_Postêpu__Autoukrywanie_CheckBox.Caption := 'Ukrywanie p.p.';
+  Pasek_Postêpu__Autoukrywanie_CheckBox.Hint := 'Autoukrywanie paska postêpu.';
   Pauza_Button.Caption := '||';
   Pauza_Button.Hint := 'Pauza / wznów.' + #13 + #10 + #13 + #10 + '[P]' + #13 + #10 + '[Spacja - prze³¹cz]';
   Plik__Multimedialny__Otwórz_Button.Caption := 'P';
@@ -2456,6 +2465,13 @@ begin
 
 
       if   ( zapisz_f )
+        or (  not file_ini.ValueExists( 'Opcje', 'pasek_postêpu__autoukrywanie' )  ) then
+        file_ini.WriteBool( 'Opcje', 'pasek_postêpu__autoukrywanie', Pasek_Postêpu__Autoukrywanie_CheckBox.Checked )
+      else
+        Pasek_Postêpu__Autoukrywanie_CheckBox.Checked := file_ini.ReadBool( 'Opcje', 'pasek_postêpu__autoukrywanie', Pasek_Postêpu__Autoukrywanie_CheckBox.Checked );
+
+
+      if   ( zapisz_f )
         or (  not file_ini.ValueExists( 'Opcje', 'pliki__multimedialne_rozszerzenia' )  ) then
         file_ini.WriteString( 'Opcje', 'pliki__multimedialne_rozszerzenia', pliki__multimedialne_rozszerzenia_g )
       else
@@ -2917,6 +2933,29 @@ begin
   if Key = VK_SPACE then
     Pauza()
   else
+  // B.
+  if Key = 66 then
+    begin
+
+      Pasek_Postêpu__Autoukrywanie_CheckBox.Checked := not Pasek_Postêpu__Autoukrywanie_CheckBox.Checked;
+
+
+      if Pasek_Postêpu__Autoukrywanie_CheckBox.Checked then
+        Informacja_Tekst_Wyœwietl( '___ 0' )
+      else//if Pasek_Postêpu__Autoukrywanie_CheckBox.Checked then
+        begin
+
+          Informacja_Tekst_Wyœwietl( '___' );
+
+
+          if not Czas_ProgressBar.Visible then
+            Czas_ProgressBar.Visible := true;
+
+        end;
+      //---//if Pasek_Postêpu__Autoukrywanie_CheckBox.Checked then
+
+    end
+  else//if Key = 66 then
   // F.
   if   ( Key = 70 )
     or ( Key = VK_RETURN ) then
@@ -3017,6 +3056,10 @@ begin
 
       mysz__kursor__ruch__ostatni__data_czas_g := Now();
 
+
+      if not Czas_ProgressBar.Visible then
+        Czas_ProgressBar.Visible := true;
+
     end;
   //---//if mysz__kursor__ruch__ostatni__pozycja_g <> Mouse.CursorPos then
 
@@ -3111,6 +3154,17 @@ begin
   Czas_Timer_Enabled_Ustaw();
 
 end;//---//Czas_TimerTimer().
+
+procedure TKaraoke_Mpv_Form.Ekran_PanelDblClick( Sender: TObject );
+var
+  key_l : word;
+begin
+
+  key_l := 70; // F.
+
+  Karaoke_KeyDown( Sender, key_l, [] );
+
+end;//---//Ekran_PanelDblClick().
 
 procedure TKaraoke_Mpv_Form.Ekran_PanelMouseDown( Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer );
 begin
@@ -3464,6 +3518,17 @@ begin
     Screen.Cursor := crNone;
 
 
+  if    ( Self.WindowState = wsMaximized )
+    and ( Pasek_Postêpu__Autoukrywanie_CheckBox.Checked )
+    and ( Screen.Cursor = crNone )
+    and ( Czas_ProgressBar.Visible ) then
+    Czas_ProgressBar.Visible := false
+  else//if    ( Self.WindowState = wsMaximized ) (...)
+  if    ( Screen.Cursor <> crNone )
+    and ( not Czas_ProgressBar.Visible ) then
+    Czas_ProgressBar.Visible := true;
+
+
   if Jedno_Uruchomienie_Programu_CheckBox.Checked then
     begin
 
@@ -3560,6 +3625,7 @@ begin
   Linie_Œpiewu__Wielkoœæ_SpinEdit.Value := 10;
   Linie_Œpiewu__Widocznoœæ_CheckBox.Checked := true;
 
+  Pasek_Postêpu__Autoukrywanie_CheckBox.Checked := false;
   Przesuniêcie_Napisów_SpinEdit.Value := 0;
 
   Wymiar_Label.Color := 8404992; // Granatowy.
